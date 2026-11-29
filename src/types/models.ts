@@ -43,6 +43,8 @@ export type Photo = {
   views: number;
   /** 画像が無い段階のプレースホルダー色に使う色相 */
   hue: number;
+  /** 画像の URL（未設定の場合はプレースホルダーを表示する） */
+  src?: string | null;
 };
 
 export type Post = {
@@ -114,7 +116,7 @@ export type Contest = {
 };
 
 /** コンペ作品の写真（投稿者が特定できる項目は含めない） */
-export type ContestPhoto = Pick<Photo, "id" | "caption" | "hue">;
+export type ContestPhoto = Pick<Photo, "id" | "caption" | "hue" | "src">;
 
 /** コンペ作品（投票期間中は投稿者情報を含めない） */
 export type ContestEntry = {

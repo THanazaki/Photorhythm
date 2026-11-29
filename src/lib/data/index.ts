@@ -16,6 +16,7 @@ import type {
   Visibility,
 } from "@/types/models";
 import * as mock from "./mock";
+import { saveImage } from "./mock-image-store";
 
 // ---------- ユーザー ----------
 
@@ -185,7 +186,7 @@ export async function getContestEntries(contest: Contest, now: number): Promise<
       id: row.id,
       contestId: row.contestId,
       // 投稿者が分かる項目を除いて返す
-      photo: { id: photo.id, caption: photo.caption, hue: photo.hue },
+      photo: { id: photo.id, caption: photo.caption, hue: photo.hue, src: photo.src ?? null },
       author: isResult ? findProfile(photo.ownerId) ?? null : null,
       votes: isResult ? row.votes : null,
       rank: isResult ? 1 + rows.filter((r) => r.votes > row.votes).length : null,
@@ -195,6 +196,79 @@ export async function getContestEntries(contest: Contest, now: number): Promise<
   });
 
   return isResult ? entries.sort((a, b) => a.rank! - b.rank!) : entries;
+}
+
+// ---------- コンペ応募 ----------
+
+/**
+ * 応募に使える自分の写真
+ * 匿名性を守るため、投稿（タイムライン）に使った写真と、他のコンペに応募済みの写真は除く
+ */
+export async function getEntryCandidatePhotos(): Promise<Photo[]> {
+  const entered = new Set(mock.contestEntries.map((e) => e.photoId));
+  return mock.photos.filter(
+    (p) => p.ownerId === mock.CURRENT_USER_ID && p.postId === null && !entered.has(p.id),
+  );
+}
+
+/** 応募作品として新しい写真を登録する（撮影日は DB 接続後に EXIF から取得する） */
+export async function createEntryPhoto(input: {
+  caption: string;
+  bytes: Uint8Array;
+  contentType: string;
+}): Promise<string> {
+  const id = `p-${crypto.randomUUID().slice(0, 8)}`;
+  saveImage(id, { bytes: input.bytes, contentType: input.contentType });
+  mock.photos.push({
+    id,
+    ownerId: mock.CURRENT_USER_ID,
+    postId: null,
+    caption: input.caption,
+    takenOn: null,
+    visibility: "public",
+    usage: "internal",
+    albumIds: [],
+    tags: [],
+    views: 0,
+    hue: Math.floor(Math.random() * 360),
+    src: `/api/mock-images/${id}`,
+  });
+  return id;
+}
+
+export type EntryResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * コンペに応募する
+ * 応募受付中であること・自分の写真であること・他で使っていない写真であることを検証する
+ * （DB 接続後は同じ検証をトリガー / RLS でも行う）
+ */
+export async function submitContestEntry(contestId: string, photoId: string, now: number): Promise<EntryResult> {
+  const contest = allContests(now).find((c) => c.id === contestId);
+  if (!contest || getContestStatus(contest, now) !== "entry") {
+    return { ok: false, error: "このコンペは現在応募を受け付けていません" };
+  }
+  const candidates = await getEntryCandidatePhotos();
+  if (!candidates.some((p) => p.id === photoId)) {
+    return { ok: false, error: "この写真は応募に使えません" };
+  }
+  mock.contestEntries.push({ id: `e-${crypto.randomUUID().slice(0, 8)}`, contestId, photoId, votes: 0 });
+  return { ok: true };
+}
+
+/** 応募を取り下げる（応募受付中・自分の作品のみ） */
+export async function withdrawContestEntry(entryId: string, now: number): Promise<EntryResult> {
+  const index = mock.contestEntries.findIndex((e) => e.id === entryId);
+  const entry = mock.contestEntries[index];
+  const contest = entry && allContests(now).find((c) => c.id === entry.contestId);
+  if (!entry || !contest || getContestStatus(contest, now) !== "entry") {
+    return { ok: false, error: "この応募は取り下げできません" };
+  }
+  if (findPhoto(entry.photoId)?.ownerId !== mock.CURRENT_USER_ID) {
+    return { ok: false, error: "自分の作品のみ取り下げできます" };
+  }
+  mock.contestEntries.splice(index, 1);
+  return { ok: true };
 }
 
 // ---------- 内部ヘルパー ----------

@@ -8,9 +8,10 @@ import { Avatar } from "@/components/avatar";
 import { ContestStatusBadge } from "@/components/contest-status-badge";
 import { PhotoImage } from "@/components/photo-image";
 import { getContestStatus } from "@/lib/contest";
-import { getContest, getContestEntries } from "@/lib/data";
+import { getContest, getContestEntries, getEntryCandidatePhotos } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import type { Contest, ContestEntry, ContestStatus } from "@/types/models";
+import { EntryPanel } from "./entry-panel";
 import { VoteGrid } from "./vote-grid";
 
 export default function ContestPage({ params }: PageProps<"/contests/[id]">) {
@@ -94,35 +95,20 @@ function Schedule({ contest, status }: { contest: Contest; status: ContestStatus
   );
 }
 
-function EntrySection({ contest, entries }: { contest: Contest; entries: ContestEntry[] }) {
-  const mine = entries.filter((e) => e.isMine);
+async function EntrySection({ contest, entries }: { contest: Contest; entries: ContestEntry[] }) {
+  const candidates = await getEntryCandidatePhotos();
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5">
       <h2 className="font-bold">応募受付中</h2>
       <p className="mt-1 text-sm text-stone-600">
         現在の応募数 <span className="font-bold">{entries.length}</span> 作品・締切 {formatDateTime(contest.entryEndAt)}
       </p>
-
-      <h3 className="mt-5 text-sm font-medium">あなたの応募（{mine.length} 作品）</h3>
-      {mine.length > 0 ? (
-        <ul className="mt-2 grid grid-cols-3 gap-2">
-          {mine.map((e) => (
-            <li key={e.id}>
-              <PhotoImage photo={e.photo} className="aspect-square rounded-lg" />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-2 text-sm text-stone-500">まだ応募していません</p>
-      )}
-
-      {/* TODO: 写真選択 / 新規アップロードのダイアログを開き、Server Action で contest_entries に登録する */}
-      <button
-        type="button"
-        className="mt-5 w-full rounded-full bg-emerald-600 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-      >
-        作品を応募する
-      </button>
+      <EntryPanel
+        contestId={contest.id}
+        myEntries={entries.filter((e) => e.isMine).map((e) => ({ id: e.id, photo: e.photo }))}
+        // クライアントに渡すため、表示に必要な項目だけに絞る
+        candidates={candidates.map((p) => ({ id: p.id, caption: p.caption, hue: p.hue, src: p.src ?? null }))}
+      />
     </div>
   );
 }
