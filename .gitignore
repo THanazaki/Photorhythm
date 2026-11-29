@@ -1,0 +1,25 @@
+# 依存パッケージ
+node_modules/
+
+# Next.js ビルド成果物
+.next/
+out/
+build/
+
+# 環境変数（シークレットを含むためコミットしない）
+.env
+.env*.local
+
+# Vercel
+.vercel/
+
+# Supabase ローカル環境
+supabase/.branches/
+supabase/.temp/
+
+# ログ・OS・エディタ
+*.log
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
