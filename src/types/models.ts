@@ -99,8 +99,12 @@ export type ContestStatus =
 
 export type Contest = {
   id: string;
+  /** 主催者（部署名・チーム名など） */
+  organizer: string;
   title: string;
   description: string;
+  /** 受賞者の特典など */
+  prize: string;
   entryStartAt: string;
   entryEndAt: string;
   votingStartAt: string;

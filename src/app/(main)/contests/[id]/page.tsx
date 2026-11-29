@@ -41,7 +41,14 @@ async function ContestDetail({ params }: Pick<PageProps<"/contests/[id]">, "para
       <header className="rounded-2xl border border-stone-200 bg-white p-5">
         <ContestStatusBadge status={status} />
         <h1 className="mt-2 text-2xl font-bold">{contest.title}</h1>
-        <p className="mt-2 text-stone-600">{contest.description}</p>
+        <p className="mt-1 text-sm text-stone-500">主催：{contest.organizer}</p>
+        <p className="mt-3 whitespace-pre-wrap text-stone-700">{contest.description}</p>
+        {contest.prize && (
+          <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3">
+            <p className="text-xs font-medium text-amber-800">🎁 受賞者の特典</p>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-amber-900">{contest.prize}</p>
+          </div>
+        )}
         <Schedule contest={contest} status={status} />
         <p className="mt-3 text-xs text-stone-500">
           応募上限 {contest.maxEntriesPerUser} 作品／人　・　投票上限 {contest.maxVotesPerUser} 票／人

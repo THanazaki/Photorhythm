@@ -203,6 +203,9 @@ export const myVotes: string[] = ["e7"];
 
 const DAY = 24 * 60 * 60 * 1000;
 
+/** 画面から開催されたコンペ（サーバー再起動で消える。DB 接続後は contests テーブルに保存する） */
+export const createdContests: Contest[] = [];
+
 /**
  * コンペ定義を生成する
  * 画面上で各ステータスを確認できるよう、現在時刻を基準に日時を決める
@@ -212,6 +215,8 @@ export function buildContests(now: number): Contest[] {
   return [
     {
       id: "c-winter",
+      organizer: "広報部",
+      prize: "最優秀賞：社内報の表紙に掲載＋カタログギフト",
       title: "冬のフォトコンテスト",
       description: "テーマは「冬のぬくもり」。身近な冬の風景をお寄せください。",
       entryStartAt: at(-10),
@@ -224,6 +229,8 @@ export function buildContests(now: number): Contest[] {
     },
     {
       id: "c-voting",
+      organizer: "総務部",
+      prize: "上位3作品を新オフィスに展示",
       title: "オフィスの一枚",
       description: "働く場所のお気に入りの瞬間を。",
       entryStartAt: at(-20),
@@ -236,6 +243,8 @@ export function buildContests(now: number): Contest[] {
     },
     {
       id: "c-autumn",
+      organizer: "広報部",
+      prize: "最優秀賞：Amazon ギフト券 5,000円",
       title: "秋のフォトコンテスト",
       description: "テーマは「実りの秋」。",
       entryStartAt: at(-60),
@@ -248,6 +257,8 @@ export function buildContests(now: number): Contest[] {
     },
     {
       id: "c-spring",
+      organizer: "広報部",
+      prize: "未定",
       title: "春のフォトコンテスト",
       description: "テーマは「はじまり」。2027年春に開催予定です。",
       entryStartAt: at(90),

@@ -154,11 +154,21 @@ export async function getUnreadNotificationCount(): Promise<number> {
 // ---------- コンペ ----------
 
 export async function getContests(now: number): Promise<Contest[]> {
-  return mock.buildContests(now);
+  return allContests(now);
 }
 
 export async function getContest(id: string, now: number): Promise<Contest | null> {
-  return mock.buildContests(now).find((c) => c.id === id) ?? null;
+  return allContests(now).find((c) => c.id === id) ?? null;
+}
+
+/** コンペ作成時の入力値 */
+export type NewContestInput = Omit<Contest, "id" | "resultsPublishedAt">;
+
+/** コンペを作成し、作成したコンペの ID を返す */
+export async function createContest(input: NewContestInput): Promise<string> {
+  const id = `c-${crypto.randomUUID().slice(0, 8)}`;
+  mock.createdContests.push({ ...input, id, resultsPublishedAt: null });
+  return id;
 }
 
 /**
@@ -189,6 +199,10 @@ export async function getContestEntries(contest: Contest, now: number): Promise<
 
 // ---------- 内部ヘルパー ----------
 
+function allContests(now: number): Contest[] {
+  return [...mock.createdContests, ...mock.buildContests(now)];
+}
+
 function findProfile(id: string) {
   return mock.profiles.find((p) => p.id === id);
 }
@@ -210,7 +224,7 @@ function canView(photo: Photo): boolean {
 
 /** 結果発表前のコンペに応募中の写真か（匿名性を守るためライブラリに出さない） */
 function isHiddenContestPhoto(photoId: string, now: number): boolean {
-  const contests = mock.buildContests(now);
+  const contests = allContests(now);
   return mock.contestEntries.some((e) => {
     if (e.photoId !== photoId) return false;
     const contest = contests.find((c) => c.id === e.contestId)!;

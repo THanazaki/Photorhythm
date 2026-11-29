@@ -18,7 +18,15 @@ const ORDER: ContestStatus[] = ["entry", "voting", "tallying", "upcoming", "resu
 export default function ContestsPage() {
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-4 text-xl font-bold">写真コンペ</h1>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold">写真コンペ</h1>
+        <Link
+          href="/contests/new"
+          className="rounded-full bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700"
+        >
+          ＋ コンペを開催
+        </Link>
+      </div>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-stone-200/60" />}>
         <ContestList />
       </Suspense>
@@ -44,7 +52,8 @@ async function ContestList() {
               <ContestStatusBadge status={c.status} />
               <h2 className="font-bold">{c.title}</h2>
             </div>
-            <p className="mt-2 text-sm text-stone-600">{c.description}</p>
+            <p className="mt-1 text-xs text-stone-500">主催：{c.organizer}</p>
+            <p className="mt-2 line-clamp-2 text-sm text-stone-600">{c.description}</p>
             <p className="mt-3 text-xs text-stone-500">
               応募 {formatDate(c.entryStartAt)}〜{formatDate(c.entryEndAt)}　／　投票 {formatDate(c.votingStartAt)}〜
               {formatDate(c.votingEndAt)}

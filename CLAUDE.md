@@ -81,6 +81,7 @@ docs/
 - `ALLOWED_EMAIL_DOMAINS`（カンマ区切り）
 - `RESEND_API_KEY` / `SLACK_WEBHOOK_URL`
 - `CRON_SECRET`
+- `CONTEST_ORGANIZER_PASSWORD`（コンペ開催者パスワード。未設定時は暫定値 `appr2026`）
 
 ## 作業ルール
 - 変更前に必ず git commit し、作業前の状態を残すこと
