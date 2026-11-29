@@ -19,17 +19,23 @@
 - Vercel 固有の機能（Edge Config、KV、Blob など）は使わない
 
 ## 現在のフェーズ
-- フェーズ1（基盤）着手前。フェーズの一覧は spec.md の「実装フェーズ」を参照
+- 基本 UI（モックデータ）作成済み。次はフェーズ1（基盤：Supabase 接続・認証）。フェーズの一覧は spec.md の「実装フェーズ」を参照
+- 画面は `src/lib/data/mock.ts` のモックデータで動いている。DB 接続時は `src/lib/data/index.ts` の各関数の中身を差し替える（関数のシグネチャは維持する）
 - フェーズが進んだらこの欄を更新する
 
-## ディレクトリ構成（予定）
+## ディレクトリ構成
 ```
 src/
-  app/            # ルーティング（App Router）
+  app/
+    (main)/       # ログイン後の画面（ヘッダー＋下部ナビ付きレイアウト）
+    (auth)/       # ログイン画面
   components/     # 共通 UI コンポーネント
   lib/
-    supabase/     # Supabase クライアント（server / client / admin）
-  types/          # 型定義（database.types.ts は自動生成）
+    data/         # データ取得の窓口（画面はここの関数だけを使う）。mock.ts は開発用モック
+    supabase/     # （予定）Supabase クライアント（server / client / admin）
+    contest.ts    # コンペのステータス判定
+    time.ts       # リクエスト時刻の取得
+  types/          # 型定義（models.ts は画面用モデル、database.types.ts は自動生成予定）
 supabase/
   migrations/     # SQL マイグレーション（テーブル・トリガー・RLS）
   seed.sql        # 開発用の初期データ
@@ -38,11 +44,11 @@ docs/
 ```
 
 ## コマンド
-<!-- プロジェクト作成後に実際のコマンドへ更新する -->
 - パッケージマネージャー: npm
 - 開発サーバー: `npm run dev`
-- Lint / 型チェック: `npm run lint` / `npx tsc --noEmit`
-- テスト: `npm test`
+- ビルド: `npm run build`
+- Lint / 型チェック: `npm run lint` / `npx tsc --noEmit`（`PageProps` などのルート型が無いと言われたら先に `npx next typegen`）
+- テスト: （未導入）
 - Supabase ローカル起動: `npx supabase start`
 - マイグレーション作成: `npx supabase migration new <名前>`
 - DB リセット（マイグレーションと seed を再適用）: `npx supabase db reset`
@@ -53,6 +59,12 @@ docs/
 - TypeScript は strict。`any` は使わない
 - DB の型は自動生成した `database.types.ts` を使う。手書きしない
 - データ更新は原則 Server Actions で行う。外部から呼ばれるもの（Cron、Webhook）だけ Route Handlers にする
+
+## Next.js（16 系）の注意
+- 学習データと API が異なる可能性がある。実装前に `node_modules/next/dist/docs/` の該当ガイドを確認する（AGENTS.md 参照）
+- `cacheComponents` が有効。`searchParams` / `params` / `cookies()` などリクエスト時の値を読むコンポーネントは `<Suspense>` の内側に置く
+- 現在時刻は `Date.now()` を直接使わず、`src/lib/time.ts` の `getRequestTime()` を使う（プリレンダー中の時刻読み取りはビルドエラーになる）
+- クライアントコンポーネントに渡す props はブラウザに送られる。コンペ作品など匿名にすべきデータは、サーバー側で投稿者が分かる項目を除いてから渡す
 
 ## DB・セキュリティのルール
 - スキーマ変更は必ず `supabase/migrations/` のマイグレーションで行う。ダッシュボードで直接変更しない
