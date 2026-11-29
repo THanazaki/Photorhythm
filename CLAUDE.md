@@ -5,9 +5,18 @@
 
 ## 技術スタック
 - Frontend / Backend: Next.js (App Router), TypeScript, Tailwind CSS
-- DB / Auth / Storage: Supabase
+- DB / Auth / Storage: Supabase（暫定）
 - 通知: Slack Webhook（社内チャット）、Resend（個別メール）
-- 定期実行: Vercel Cron Jobs
+- 定期実行: Vercel Cron Jobs（暫定）
+
+> Supabase / Vercel は暫定の構成で、将来は社内のデプロイ先に移す（移行先の仕様は未定）。移行しやすさを優先した実装にすること（下の「移行しやすくするためのルール」を参照）。
+
+## 移行しやすくするためのルール
+- Supabase クライアントを呼ぶのは `src/lib/` の下のモジュールだけにする。コンポーネントや Server Actions から `supabase.from()` などを直接呼ばない
+- Auth / Storage / Realtime / メール / チャット通知は、それぞれ用途ごとの関数（インターフェース）を通して使う。あとで実装だけを差し替えられるようにする
+- 定期実行の処理は Route Handler（`/api/cron/*`）に書き、`CRON_SECRET` で認証する。Vercel 固有の設定は `vercel.json` のスケジュールだけにする
+- SQL は素の PostgreSQL の機能で書く。`auth.uid()` などの Supabase 固有の要素は、RLS ポリシーとヘルパー関数の中だけで使う
+- Vercel 固有の機能（Edge Config、KV、Blob など）は使わない
 
 ## 現在のフェーズ
 - フェーズ1（基盤）着手前。フェーズの一覧は spec.md の「実装フェーズ」を参照

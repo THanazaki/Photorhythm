@@ -15,6 +15,14 @@
 | 言語 | 日本語のみ |
 | タイムゾーン | **日付判定はすべて JST（Asia/Tokyo）**。DB は `timestamptz` で保持し、日単位の判定は JST に変換して行う |
 
+### インフラ（暫定）
+- **Supabase / Vercel は暫定の構成**。将来は社内のデプロイ先に移す予定だが、移行先の仕様は【要確認】
+- 移行しやすくするための方針
+  - Supabase 固有の機能（Auth / Storage / Realtime / Image Transformation）は `src/lib/` の下にまとめ、画面や業務ロジックから直接呼ばない
+  - 定期実行は「認証付きの Route Handler を外部から HTTP で呼ぶ」形にする。Vercel 側に置くのは `vercel.json` のスケジュール設定だけにし、社内の cron やジョブ管理の仕組みに差し替えられるようにする
+  - DB のロジック（制約・トリガー・関数）は素の PostgreSQL の機能で書く。Supabase 固有の要素（`auth.uid()`、`auth.users`、`storage` スキーマ、RLS で使うロール）は、移行のときに書き換えが必要な箇所として扱う
+  - メール（Resend）と Slack Webhook は送信部分をアダプタとして分け、差し替えられるようにする
+
 ### 画像・ストレージ
 - 対応形式: JPEG / PNG / HEIC / WebP。1投稿あたり上限（仮: 10枚）
 - アップロード時に EXIF から **撮影日** を取得して `photos.taken_at` に保存する
