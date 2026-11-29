@@ -42,7 +42,6 @@ const FIELDS = [
   "entryEndAt",
   "votingStartAt",
   "votingEndAt",
-  "maxEntriesPerUser",
   "maxVotesPerUser",
   "prize",
 ] as const;
@@ -91,10 +90,10 @@ export async function createContestAction(
     errors.voting = "投票期間は応募期間の終了後にしてください";
   }
 
-  const maxEntries = Number(values.maxEntriesPerUser);
+  // 応募数は無制限。投票数のみ上限を設定する
   const maxVotes = Number(values.maxVotesPerUser);
-  if (!Number.isInteger(maxEntries) || maxEntries < 1 || !Number.isInteger(maxVotes) || maxVotes < 1) {
-    errors.limits = "応募上限・投票上限は1以上の整数で入力してください";
+  if (!Number.isInteger(maxVotes) || maxVotes < 1) {
+    errors.limits = "投票上限は1以上の整数で入力してください";
   }
 
   if (Object.keys(errors).length > 0) {
@@ -110,7 +109,6 @@ export async function createContestAction(
     entryEndAt: new Date(entryEnd).toISOString(),
     votingStartAt: new Date(votingStart).toISOString(),
     votingEndAt: new Date(votingEnd).toISOString(),
-    maxEntriesPerUser: maxEntries,
     maxVotesPerUser: maxVotes,
   });
   redirect(`/contests/${id}`);

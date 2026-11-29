@@ -224,7 +224,6 @@ export function buildContests(now: number): Contest[] {
       votingStartAt: at(3),
       votingEndAt: at(10),
       resultsPublishedAt: null,
-      maxEntriesPerUser: 2,
       maxVotesPerUser: 3,
     },
     {
@@ -238,7 +237,6 @@ export function buildContests(now: number): Contest[] {
       votingStartAt: at(-5),
       votingEndAt: at(2),
       resultsPublishedAt: null,
-      maxEntriesPerUser: 1,
       maxVotesPerUser: 2,
     },
     {
@@ -252,7 +250,6 @@ export function buildContests(now: number): Contest[] {
       votingStartAt: at(-40),
       votingEndAt: at(-30),
       resultsPublishedAt: at(-28),
-      maxEntriesPerUser: 2,
       maxVotesPerUser: 3,
     },
     {
@@ -266,7 +263,6 @@ export function buildContests(now: number): Contest[] {
       votingStartAt: at(110),
       votingEndAt: at(120),
       resultsPublishedAt: null,
-      maxEntriesPerUser: 2,
       maxVotesPerUser: 3,
     },
   ];

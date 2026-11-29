@@ -80,29 +80,21 @@ export function ContestForm({ defaultOrganizer }: Props) {
         </Field>
 
         <fieldset>
-          <legend className="mb-1 text-sm font-medium">上限設定</legend>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="mb-1 block text-xs text-stone-500">1人あたりの応募上限</span>
-              <input
-                type="number"
-                name="maxEntriesPerUser"
-                min={1}
-                defaultValue={values.maxEntriesPerUser ?? "2"}
-                className={inputClass(errors.limits)}
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs text-stone-500">1人あたりの投票上限</span>
-              <input
-                type="number"
-                name="maxVotesPerUser"
-                min={1}
-                defaultValue={values.maxVotesPerUser ?? "3"}
-                className={inputClass(errors.limits)}
-              />
-            </label>
-          </div>
+          <legend className="mb-1 text-sm font-medium">
+            投票上限
+            <span className="ml-2 text-xs font-normal text-stone-500">応募数は無制限です</span>
+          </legend>
+          <label className="flex items-center gap-2">
+            <span className="text-sm text-stone-600">1人あたり</span>
+            <input
+              type="number"
+              name="maxVotesPerUser"
+              min={1}
+              defaultValue={values.maxVotesPerUser ?? "3"}
+              className={`${inputClass(errors.limits)} max-w-24`}
+            />
+            <span className="text-sm text-stone-600">票まで</span>
+          </label>
           {errors.limits && <ErrorText>{errors.limits}</ErrorText>}
         </fieldset>
 

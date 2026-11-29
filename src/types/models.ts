@@ -110,7 +110,6 @@ export type Contest = {
   votingStartAt: string;
   votingEndAt: string;
   resultsPublishedAt: string | null;
-  maxEntriesPerUser: number;
   maxVotesPerUser: number;
 };
 

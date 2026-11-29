@@ -51,7 +51,7 @@ async function ContestDetail({ params }: Pick<PageProps<"/contests/[id]">, "para
         )}
         <Schedule contest={contest} status={status} />
         <p className="mt-3 text-xs text-stone-500">
-          応募上限 {contest.maxEntriesPerUser} 作品／人　・　投票上限 {contest.maxVotesPerUser} 票／人
+          応募数 無制限　・　投票上限 {contest.maxVotesPerUser} 票／人
         </p>
       </header>
 
@@ -96,7 +96,6 @@ function Schedule({ contest, status }: { contest: Contest; status: ContestStatus
 
 function EntrySection({ contest, entries }: { contest: Contest; entries: ContestEntry[] }) {
   const mine = entries.filter((e) => e.isMine);
-  const remaining = contest.maxEntriesPerUser - mine.length;
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5">
       <h2 className="font-bold">応募受付中</h2>
@@ -104,7 +103,7 @@ function EntrySection({ contest, entries }: { contest: Contest; entries: Contest
         現在の応募数 <span className="font-bold">{entries.length}</span> 作品・締切 {formatDateTime(contest.entryEndAt)}
       </p>
 
-      <h3 className="mt-5 text-sm font-medium">あなたの応募（{mine.length}/{contest.maxEntriesPerUser}）</h3>
+      <h3 className="mt-5 text-sm font-medium">あなたの応募（{mine.length} 作品）</h3>
       {mine.length > 0 ? (
         <ul className="mt-2 grid grid-cols-3 gap-2">
           {mine.map((e) => (
@@ -120,10 +119,9 @@ function EntrySection({ contest, entries }: { contest: Contest; entries: Contest
       {/* TODO: 写真選択 / 新規アップロードのダイアログを開き、Server Action で contest_entries に登録する */}
       <button
         type="button"
-        disabled={remaining <= 0}
         className="mt-5 w-full rounded-full bg-emerald-600 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
       >
-        {remaining > 0 ? "作品を応募する" : "応募上限に達しました"}
+        作品を応募する
       </button>
     </div>
   );
